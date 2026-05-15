@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Cryptography Simulator - Professional Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --primary-dark: #0d5a52;
+            --accent: #f97316;
+            --accent-light: #fb923c;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #475569;
+            --success: #22c55e;
+            --warning: #eab308;
+            --error: #ef4444;
+            --gradient-1: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+            --gradient-2: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gradient-2);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.95) 0%, rgba(20, 184, 166, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(20, 184, 166, 0.2);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .container {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== INPUT PANEL ==================== */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--primary-light);
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--primary-light);
+            border-radius: 2px;
+        }
+
+        /* ==================== FORM SECTIONS ==================== */
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .form-section:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--primary-light);
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ==================== FORM INPUTS ==================== */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            background: rgba(51, 65, 85, 0.8);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 12px rgba(20, 184, 166, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: rgba(203, 213, 225, 0.5);
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(20, 184, 166, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        /* ==================== OUTPUT PANEL ==================== */
+        .output-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1400px) {
+            .output-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== TABS ==================== */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .tab-button:hover {
+            color: var(--primary-light);
+        }
+
+        .tab-button.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary-light);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==================== OUTPUT DISPLAY ==================== */
+        .output-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .output-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .output-box::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .output-box::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+
+        /* ==================== DATA GRID ==================== */
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .data-item {
+            background: rgba(20, 184, 166, 0.05);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .data-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .data-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ==================== STATUS BADGE ==================== */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* ==================== STEP INDICATOR ==================== */
+        .step-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+        }
+
+        .step-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .step-formula {
+            background: rgba(20, 184, 166, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 0.75rem 1rem;
+            margin-top: 0.75rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--primary-light);
+        }
+
+        /* ==================== LOADER ==================== */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(20, 184, 166, 0.2);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ==================== UTILITY CLASSES ==================== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+
+        .text-error {
+            color: var(--error);
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .gap-1 {
+            gap: 1rem;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                margin: 1rem auto;
+            }
+
+            .panel {
+                padding: 1.5rem;
+            }
+
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .tabs {
+                gap: 0.25rem;
+            }
+
+            .tab-button {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h1>🔐 Cryptography Simulator</h1>
+        <p>Master Diffie-Hellman & RSA Encryption with Interactive Demonstrations</p>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- INPUT PANEL -->
+        <div class="panel">
+            <div class="panel-title">⚙️ Configuration</div>
+
+            <!-- DH Section -->
+            <div class="form-section">
+                <div class="section-title">🔑 Diffie-Hellman Parameters</div>
+                <div class="form-group">
+                    <label class="form-label">Prime Modulus (p)</label>
+                    <input type="number" id="dh_p" class="form-input" value="23" placeholder="Must be prime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Generator (g)</label>
+                    <input type="number" id="dh_g" class="form-input" value="5" placeholder="2 ≤ g < p">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Alice's Secret (a)</label>
+                    <input type="number" id="dh_a" class="form-input" value="6" placeholder="Positive integer">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bob's Secret (b)</label>
+                    <input type="number" id="dh_b" class="form-input" value="15" placeholder="Positive integer">
+                </div>
+            </div>
+
+            <!-- RSA Section -->
+            <div class="form-section">
+                <div class="section-title">🔐 RSA Parameters</div>
+                <div class="form-group">
+                    <label class="form-label">Prime 1 (p)</label>
+                    <input type="number" id="rsa_p" class="form-input" value="11" placeholder="Must be prime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Prime 2 (q)</label>
+                    <input type="number" id="rsa_q" class="form-input" value="13" placeholder="Must be prime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Public Exponent (e)</label>
+                    <input type="number" id="rsa_e" class="form-input" value="7" placeholder="Usually 7 or 65537">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="runSimulation()">
+                    ▶ Run Simulation
+                </button>
+                <button class="btn btn-secondary" onclick="resetForm()">
+                    🔄 Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- OUTPUT PANEL -->
+        <div>
+            <!-- DH Results -->
+            <div class="panel">
+                <div class="panel-title">📊 Diffie-Hellman Results</div>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab(event, 'dh-steps')">Steps</button>
+                    <button class="tab-button" onclick="switchTab(event, 'dh-data')">Data</button>
+                </div>
+
+                <div id="dh-steps" class="tab-content active">
+                    <div class="loader" id="dh-loader">
+                        <div class="spinner"></div>
+                        <p>Computing DH keys...</p>
+                    </div>
+                    <div id="dh-output" class="output-box"></div>
+                </div>
+
+                <div id="dh-data" class="tab-content">
+                    <div class="data-grid" id="dh-data-grid"></div>
+                </div>
+            </div>
+
+            <!-- RSA Results -->
+            <div class="panel">
+                <div class="panel-title">🔐 RSA Encryption Results</div>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab(event, 'rsa-steps')">Steps</button>
+                    <button class="tab-button" onclick="switchTab(event, 'rsa-data')">Data</button>
+                </div>
+
+                <div id="rsa-steps" class="tab-content active">
+                    <div class="loader" id="rsa-loader">
+                        <div class="spinner"></div>
+                        <p>Computing RSA encryption...</p>
+                    </div>
+                    <div id="rsa-output" class="output-box"></div>
+                </div>
+
+                <div id="rsa-data" class="tab-content">
+                    <div class="data-grid" id="rsa-data-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cryptography Engine
+        class CryptoEngine {
+            static isPrime(n) {
+                if (n < 2) return false;
+                if (n === 2) return true;
+                if (n % 2 === 0) return false;
+                for (let i = 3; i * i <= n; i += 2) {
+                    if (n % i === 0) return false;
+                }
+                return true;
+            }
+
+            static gcd(a, b) {
+                return b === 0 ? a : this.gcd(b, a % b);
+            }
+
+            static modInverse(e, phi) {
+                let [old_r, r] = [e, phi];
+                let [old_s, s] = [1, 0];
+
+                while (r !== 0) {
+                    let quotient = Math.floor(old_r / r);
+                    [old_r, r] = [r, old_r - quotient * r];
+                    [old_s, s] = [s, old_s - quotient * s];
+                }
+                return old_s < 0 ? old_s + phi : old_s;
+            }
+
+            static modPow(base, exp, mod) {
+                let result = 1;
+                base = base % mod;
+                while (exp > 0) {
+                    if (exp % 2 === 1) result = (result * base) % mod;
+                    exp = Math.floor(exp / 2);
+                    base = (base * base) % mod;
+                }
+                return result;
+            }
+
+            static validateDH(p, g, a, b) {
+                if (!this.isPrime(p)) return { valid: false, error: `${p} is not prime` };
+                if (g >= p || g < 2) return { valid: false, error: `Generator g must be 2 ≤ g < p` };
+                if (a <= 0 || b <= 0) return { valid: false, error: `Secrets must be positive` };
+                return { valid: true };
+            }
+
+            static validateRSA(p, q, e) {
+                if (!this.isPrime(p)) return { valid: false, error: `${p} is not prime` };
+                if (!this.isPrime(q)) return { valid: false, error: `${q} is not prime` };
+                if (p === q) return { valid: false, error: `p and q must be different` };
+                return { valid: true };
+            }
+
+            static computeDH(p, g, a, b) {
+                const A = this.modPow(g, a, p);
+                const B = this.modPow(g, b, p);
+                const K = this.modPow(B, a, p);
+                return { A, B, K };
+            }
+
+            static computeRSA(p, q, e) {
+                const n = p * q;
+                const phi = (p - 1) * (q - 1);
+                if (this.gcd(e, phi) !== 1) {
+                    return { valid: false, error: `e=${e} is not coprime with φ(n)=${phi}` };
+                }
+                const d = this.modInverse(e, phi);
+                return { valid: true, n, phi, d };
+            }
+
+            static encrypt(plaintext, e, n) {
+                return this.modPow(plaintext, e, n);
+            }
+
+            static decrypt(ciphertext, d, n) {
+                return this.modPow(ciphertext, d, n);
+            }
+        }
+
+        // UI Functions
+        function switchTab(event, tabName) {
+            const tabParent = event.target.closest('.tabs');
+            const container = event.target.closest('.panel');
+            
+            // Deactivate all tabs
+            container.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            container.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Activate clicked tab
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function clearOutputs() {
+            document.getElementById('dh-output').innerHTML = '';
+            document.getElementById('rsa-output').innerHTML = '';
+            document.getElementById('dh-data-grid').innerHTML = '';
+            document.getElementById('rsa-data-grid').innerHTML = '';
+        }
+
+        function appendOutput(elementId, text) {
+            const element = document.getElementById(elementId);
+            element.innerHTML += text;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function addDataItem(gridId, label, value) {
+            const grid = document.getElementById(gridId);
+            const item = document.createElement('div');
+            item.className = 'data-item';
+            item.innerHTML = `
+                <div class="data-label">${label}</div>
+                <div class="data-value">${value}</div>
+            `;
+            grid.appendChild(item);
+        }
+
+        function showLoader(elementId, show = true) {
+            const loader = document.getElementById(elementId);
+            if (show) {
+                loader.classList.add('active');
+            } else {
+                loader.classList.remove('active');
+            }
+        }
+
+        async function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function runSimulation() {
+            clearOutputs();
+
+            const dh_p = parseInt(document.getElementById('dh_p').value);
+            const dh_g = parseInt(document.getElementById('dh_g').value);
+            const dh_a = parseInt(document.getElementById('dh_a').value);
+            const dh_b = parseInt(document.getElementById('dh_b').value);
+
+            const rsa_p = parseInt(document.getElementById('rsa_p').value);
+            const rsa_q = parseInt(document.getElementById('rsa_q').value);
+            const rsa_e = parseInt(document.getElementById('rsa_e').value);
+
+            // Validate DH
+            const dhValidation = CryptoEngine.validateDH(dh_p, dh_g, dh_a, dh_b);
+            if (!dhValidation.valid) {
+                alert('DH Error: ' + dhValidation.error);
+                return;
+            }
+
+            // Validate RSA
+            const rsaValidation = CryptoEngine.validateRSA(rsa_p, rsa_q, rsa_e);
+            if (!rsaValidation.valid) {
+                alert('RSA Error: ' + rsaValidation.error);
+                return;
+            }
+
+            showLoader('dh-loader', true);
+            showLoader('rsa-loader', true);
+
+            // Execute DH
+            await delay(500);
+            executeDH(dh_p, dh_g, dh_a, dh_b);
+            showLoader('dh-loader', false);
+
+            // Execute RSA
+            await delay(500);
+            const dhResult = CryptoEngine.computeDH(dh_p, dh_g, dh_a, dh_b);
+            executeRSA(rsa_p, rsa_q, rsa_e, dhResult.K);
+            showLoader('rsa-loader', false);
+
+            alert('✅ Simulation completed successfully!');
+        }
+
+        function executeDH(p, g, a, b) {
+            const dh = CryptoEngine.computeDH(p, g, a, b);
+
+            let output = '';
+            output += '<strong>📍 STEP 1: Public Parameters Announced</strong><br>';
+            output += `Prime (p) = ${p}<br>`;
+            output += `Generator (g) = ${g}<br><br>`;
+
+            output += '<strong>📍 STEP 2: Alice Computes Public Key</strong><br>';
+            output += `<span style="color: #14b8a6;">A = g<sup>a</sup> mod p = ${g}<sup>${a}</sup> mod ${p} = ${dh.A}</span><br>`;
+            output += `Alice keeps secret: a = ${a}<br><br>`;
+
+            output += '<strong>📍 STEP 3: Bob Computes Public Key</strong><br>';
+            output += `<span style="color: #14b8a6;">B = g<sup>b</sup> mod p = ${g}<sup>${b}</sup> mod ${p} = ${dh.B}</span><br>`;
+            output += `Bob keeps secret: b = ${b}<br><br>`;
+
+            output += '<strong>📍 STEP 4: Compute Shared Secret</strong><br>';
+            output += `<span style="color: #22c55e;">K = B<sup>a</sup> mod p = ${dh.B}<sup>${a}</sup> mod ${p} = ${dh.K}</span><br>`;
+            output += `Both derive the same key: <strong>${dh.K}</strong><br>`;
+
+            document.getElementById('dh-output').innerHTML = output;
+
+            // Data table
+            addDataItem('dh-data-grid', 'Prime (p)', p);
+            addDataItem('dh-data-grid', 'Generator (g)', g);
+            addDataItem('dh-data-grid', 'Alice Secret (a)', a);
+            addDataItem('dh-data-grid', 'Bob Secret (b)', b);
+            addDataItem('dh-data-grid', 'Alice Public Key (A)', dh.A);
+            addDataItem('dh-data-grid', 'Bob Public Key (B)', dh.B);
+            addDataItem('dh-data-grid', 'Shared Key (K)', dh.K);
+        }
+
+        function executeRSA(p, q, e, plaintext) {
+            const rsa = CryptoEngine.computeRSA(p, q, e);
+
+            if (!rsa.valid) {
+                document.getElementById('rsa-output').innerHTML = `<span class="text-error">❌ Error: ${rsa.error}</span>`;
+                return;
+            }
+
+            const ciphertext = CryptoEngine.encrypt(plaintext, e, rsa.n);
+            const decrypted = CryptoEngine.decrypt(ciphertext, rsa.d, rsa.n);
+
+            let output = '';
+            output += '<strong>📍 STEP 1: Generate RSA Keys</strong><br>';
+            output += `Primes: p = ${p}, q = ${q}<br>`;
+            output += `n = p × q = ${p} × ${q} = ${rsa.n}<br>`;
+            output += `φ(n) = (p-1)(q-1) = ${p-1} × ${q-1} = ${rsa.phi}<br>`;
+            output += `Public exponent: e = ${e}<br>`;
+            output += `Private exponent: d = ${rsa.d}<br><br>`;
+
+            output += '<strong>📍 STEP 2: Encrypt DH Shared Key</strong><br>';
+            output += `Plaintext = ${plaintext}<br>`;
+            output += `<span style="color: #14b8a6;">Ciphertext = ${plaintext}<sup>${e}</sup> mod ${rsa.n} = ${ciphertext}</span><br><br>`;
+
+            output += '<strong>📍 STEP 3: Decrypt to Verify</strong><br>';
+            output += `<span style="color: #22c55e;">Decrypted = ${ciphertext}<sup>${rsa.d}</sup> mod ${rsa.n} = ${decrypted}</span><br>`;
+            output += `✅ Verification: ${decrypted === plaintext ? 'SUCCESS' : 'FAILED'}<br>`;
+
+            document.getElementById('rsa-output').innerHTML = output;
+
+            // Data table
+            addDataItem('rsa-data-grid', 'Prime (p)', p);
+            addDataItem('rsa-data-grid', 'Prime (q)', q);
+            addDataItem('rsa-data-grid', 'Modulus (n)', rsa.n);
+            addDataItem('rsa-data-grid', 'Euler Totient φ(n)', rsa.phi);
+            addDataItem('rsa-data-grid', 'Public Exponent (e)', e);
+            addDataItem('rsa-data-grid', 'Private Exponent (d)', rsa.d);
+            addDataItem('rsa-data-grid', 'Plaintext', plaintext);
+            addDataItem('rsa-data-grid', 'Ciphertext', ciphertext);
+            addDataItem('rsa-data-grid', 'Decrypted', decrypted);
+        }
+
+        function resetForm() {
+            document.getElementById('dh_p').value = '23';
+            document.getElementById('dh_g').value = '5';
+            document.getElementById('dh_a').value = '6';
+            document.getElementById('dh_b').value = '15';
+            document.getElementById('rsa_p').value = '11';
+            document.getElementById('rsa_q').value = '13';
+            document.getElementById('rsa_e').value = '7';
+            clearOutputs();
+            alert('🔄 Form reset successfully!');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                runSimulation();
+            }
+        });
+    </script>
+</body>
+</html>
